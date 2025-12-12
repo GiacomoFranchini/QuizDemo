@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cruciverba di Nico 🍻</title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-dark: #1a1a2e;
+            --bg-card: #16213e;
+            --accent-gold: #f9a825;
+            --accent-orange: #ff6f00;
+            --correct-green: #00c853;
+            --wrong-red: #ff1744;
+            --text-light: #ffffff;
+            --text-muted: #b0bec5;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--bg-dark);
+            min-height: 100vh;
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+
+        .bg-animation {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            z-index: -1;
+            background: 
+                radial-gradient(circle at 20% 80%, rgba(233, 69, 96, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(249, 168, 37, 0.1) 0%, transparent 50%);
+        }
+
+        header {
+            text-align: center;
+            padding: 2rem 1rem;
+        }
+
+        h1 {
+            font-family: 'Fredoka One', cursive;
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            background: linear-gradient(135deg, var(--accent-gold), var(--accent-orange), #e94560);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+            font-size: 1.1rem;
+        }
+
+        .progress-container {
+            max-width: 400px;
+            margin: 1.5rem auto;
+            padding: 0 1rem;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: var(--bg-card);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            background: linear-gradient(90deg, var(--correct-green), #69f0ae);
+            border-radius: 10px;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 0.5rem;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            margin-top: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+        }
+
+        .legend-box {
+            width: 24px;
+            height: 24px;
+            border-radius: 4px;
+        }
+
+        .legend-box.correct {
+            background: var(--correct-green);
+            box-shadow: 0 0 10px var(--correct-green);
+        }
+
+        .legend-box.wrong {
+            background: var(--wrong-red);
+            box-shadow: 0 0 10px var(--wrong-red);
+        }
+
+        main {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 2rem;
+            padding: 1rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .grid-container {
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.4);
+        }
+
+        .crossword-grid {
+            display: grid;
+            gap: 0px;
+            background: #000;
+            padding: 2px;
+            border-radius: 4px;
+        }
+
+        .cell {
+            width: clamp(28px, 5vw, 38px);
+            height: clamp(28px, 5vw, 38px);
+            position: relative;
+            background: #000;
+        }
+
+        .cell.black { background: #000; }
+
+        .cell.white {
+            background: #fff;
+            border: 1px solid #000;
+        }
+
+        .cell input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            background: transparent;
+            color: #000;
+            font-family: 'Fredoka One', cursive;
+            font-size: clamp(14px, 2.5vw, 20px);
+            text-align: center;
+            text-transform: uppercase;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        .cell input:focus {
+            background: #e3f2fd;
+        }
+
+        .cell.correct {
+            background: var(--correct-green) !important;
+        }
+
+        .cell.correct input {
+            color: #000 !important;
+            font-weight: bold;
+        }
+
+        .cell.wrong {
+            background: var(--wrong-red) !important;
+        }
+
+        .cell.wrong input {
+            color: #fff !important;
+        }
+
+        .cell.correct-anim { animation: correctPop 0.4s ease; }
+        .cell.wrong-anim { animation: wrongShake 0.5s ease; }
+
+        @keyframes correctPop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes wrongShake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-4px); }
+            75% { transform: translateX(4px); }
+        }
+
+        .cell-number {
+            position: absolute;
+            top: 1px;
+            left: 2px;
+            font-size: 9px;
+            color: #000;
+            font-weight: 900;
+            z-index: 10;
+            pointer-events: none;
+        }
+
+        .clues-container {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            max-width: 400px;
+        }
+
+        .clues-section {
+            background: var(--bg-card);
+            padding: 1.2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+
+        .clues-section h2 {
+            font-family: 'Fredoka One', cursive;
+            color: var(--accent-gold);
+            margin-bottom: 0.8rem;
+            font-size: 1.1rem;
+        }
+
+        .clue-item {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .clue-item:hover {
+            padding-left: 8px;
+            color: var(--accent-gold);
+        }
+
+        .clue-item:last-child { border-bottom: none; }
+
+        .clue-number {
+            font-weight: 900;
+            color: #e94560;
+            min-width: 22px;
+        }
+
+        .clue-item.solved { color: var(--correct-green); }
+        .clue-item.solved .clue-number { color: var(--correct-green); }
+        .clue-item.solved::after {
+            content: ' ✓';
+            color: var(--correct-green);
+            font-weight: bold;
+            margin-left: auto;
+        }
+
+        .buttons-container {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+        }
+
+        .btn {
+            font-family: 'Fredoka One', cursive;
+            font-size: 1rem;
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #e94560, #c62828);
+            color: white;
+            box-shadow: 0 4px 20px rgba(233, 69, 96, 0.4);
+        }
+
+        .btn-reset:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 30px rgba(233, 69, 96, 0.6);
+        }
+
+        .victory-overlay {
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .victory-overlay.show {
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .victory-content {
+            text-align: center;
+            padding: 3rem;
+            animation: victoryBounce 0.8s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+        }
+
+        @keyframes victoryBounce {
+            0% { transform: scale(0); }
+            100% { transform: scale(1); }
+        }
+
+        .victory-content h2 {
+            font-family: 'Fredoka One', cursive;
+            font-size: clamp(2rem, 8vw, 4rem);
+            background: linear-gradient(135deg, var(--accent-gold), var(--correct-green));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 1rem;
+        }
+
+        .victory-content p {
+            font-size: clamp(1.2rem, 4vw, 2rem);
+            color: var(--text-light);
+            margin-bottom: 2rem;
+        }
+
+        .shot-emoji {
+            font-size: 5rem;
+            animation: shotBounce 1s ease-in-out infinite;
+            display: block;
+            margin-bottom: 1rem;
+        }
+
+        @keyframes shotBounce {
+            0%, 100% { transform: translateY(0) rotate(-10deg); }
+            50% { transform: translateY(-20px) rotate(10deg); }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            animation: confettiFall 3s linear forwards;
+        }
+
+        @keyframes confettiFall {
+            to { top: 100vh; transform: rotate(720deg); }
+        }
+
+        @media (max-width: 900px) {
+            main { flex-direction: column; align-items: center; }
+            .clues-container { width: 100%; max-width: none; padding: 0 1rem; }
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-animation"></div>
+
+    <header>
+        <h1>🍺 Cruciverba di Nico 🍺</h1>
+        <p class="subtitle">Risolvi tutto e... shot finale!</p>
+        
+        <div class="progress-container">
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <div class="progress-text"><span id="solvedCount">0</span>/<span id="totalWords">11</span> parole trovate</div>
+        </div>
+
+        <div class="legend">
+            <div class="legend-item">
+                <div class="legend-box correct"></div>
+                <span>Parola corretta</span>
+            </div>
+            <div class="legend-item">
+                <div class="legend-box wrong"></div>
+                <span>Parola sbagliata</span>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <div class="grid-container">
+            <div class="crossword-grid" id="crosswordGrid"></div>
+        </div>
+
+        <div class="clues-container">
+            <div class="clues-section">
+                <h2>⮕ Orizzontali</h2>
+                <div id="acrossClues"></div>
+            </div>
+            <div class="clues-section">
+                <h2>⬇ Verticali</h2>
+                <div id="downClues"></div>
+            </div>
+        </div>
+    </main>
+
+    <div class="buttons-container">
+        <button class="btn btn-reset" onclick="resetPuzzle()">🔄 Ricomincia</button>
+    </div>
+
+    <div class="victory-overlay" id="victoryOverlay">
+        <div class="victory-content">
+            <span class="shot-emoji">🥃</span>
+            <h2>COMPLIMENTI!</h2>
+            <p>Per festeggiare un ultimo shot!</p>
+            <button class="btn btn-reset" onclick="resetPuzzle()" style="margin-top: 1rem;">🔄 Gioca ancora</button>
+        </div>
+    </div>
+
+    <footer>
+        Creato con ❤️ per Nico e gli amici
+    </footer>
+
+    <script>
+        /*
+         * Griglia 12 righe x 13 colonne
+         * Coordinate utente: (riga, colonna) con indici da 1
+         * Nel codice uso indici da 0, quindi (1,1) -> [0][0]
+         */
+
+        const ROWS = 12;
+        const COLS = 13;
+
+        // Quadretti neri (coordinate utente, indici da 1)
+        const blackCells = new Set([
+            // Riga 1
+            "1-1", "1-2", "1-3", "1-4", "1-5", "1-6", "1-8", "1-9", "1-10", "1-11", "1-12", "1-13",
+            // Riga 2
+            "2-1", "2-2", "2-4", "2-5", "2-13",
+            // Riga 3
+            "3-1", "3-2", "3-4", "3-5", "3-6", "3-8", "3-9", "3-10", "3-11", "3-12", "3-13",
+            // Riga 4
+            "4-2", "4-4", "4-5", "4-6", "4-8", "4-9", "4-10", "4-11", "4-12", "4-13",
+            // Riga 5
+            "5-2", "5-10", "5-11", "5-12", "5-13",
+            // Riga 6
+            "6-2", "6-4", "6-5", "6-6", "6-7", "6-8", "6-10", "6-11", "6-12", "6-13",
+            // Riga 7
+            "7-5", "7-6", "7-11", "7-12", "7-13",
+            // Riga 8
+            "8-2", "8-4", "8-5", "8-6", "8-7", "8-8", "8-10", "8-12", "8-13",
+            // Riga 9
+            "9-2", "9-4", "9-5", "9-6", "9-7", "9-8",
+            // Riga 10
+            "10-1", "10-2", "10-4", "10-5", "10-6", "10-7", "10-8", "10-10", "10-12", "10-13",
+            // Riga 11
+            "11-6", "11-7", "11-8", "11-9", "11-10", "11-12", "11-13",
+            // Riga 12
+            "12-1", "12-2", "12-3", "12-4", "12-5", "12-6", "12-7", "12-8", "12-9", "12-10", "12-12", "12-13"
+        ]);
+
+        // Numeri nelle celle (coordinate utente -> numero)
+        const cellNumbersUser = {
+            "1-7": 1,
+            "2-3": 2,
+            "2-6": 3,
+            "4-1": 4,
+            "5-3": 5,
+            "5-9": 6,
+            "7-1": 7,
+            "7-7": 8,
+            "8-11": 9,
+            "9-9": 10,
+            "11-1": 11
+        };
+
+        // Converti in indici 0-based per il codice
+        const cellNumbers = {};
+        for (const [key, val] of Object.entries(cellNumbersUser)) {
+            const [r, c] = key.split('-').map(Number);
+            cellNumbers[`${r-1}-${c-1}`] = val;
+        }
+
+        // Costruisci griglia (0 = nero, 1 = bianco)
+        const gridPattern = [];
+        for (let r = 1; r <= ROWS; r++) {
+            const row = [];
+            for (let c = 1; c <= COLS; c++) {
+                row.push(blackCells.has(`${r}-${c}`) ? 0 : 1);
+            }
+            gridPattern.push(row);
+        }
+
+        // Parole (coordinate in indici 0-based)
+        // Basate sulle definizioni fornite e la struttura della griglia
+        const words = [
+            // ORIZZONTALI
+            { word: "GIALLO", clue: "Colore del sole", row: 1, col: 5, direction: "across", number: 3 },  // (2,6) -> row 1, col 5
+            { word: "PRAIA", clue: "Dove hai toccato quota 100 punti?", row: 4, col: 2, direction: "across", number: 5 }, // (5,3)
+            { word: "ROMA", clue: "Capitale Italia", row: 6, col: 6, direction: "across", number: 8 }, // (7,7)
+            { word: "LUNA", clue: "Satellite della terra?", row: 7, col: 0, direction: "across", number: 7 }, // (8,1)
+            { word: "SETTE", clue: "Nani di biancaneve?", row: 8, col: 8, direction: "across", number: 10 }, // (9,9)
+            { word: "IATTICI", clue: "Dopo voi due chi è il terzo", row: 10, col: 0, direction: "across", number: 11 }, // (11,1)
+            { word: "EVEREST", clue: "Montagna più alta", row: 4, col: 2, direction: "across", number: 5 }, // Correzione sotto
+            
+            // VERTICALI
+            { word: "GHERA", clue: "Chi lo ha più lungo?", row: 0, col: 6, direction: "down", number: 1 }, // (1,7)
+            { word: "MARTE", clue: "Pianeta rosso?", row: 1, col: 2, direction: "down", number: 2 }, // (2,3)
+            { word: "TAVERNETTA", clue: "Dove lo fai con la Chiara", row: 1, col: 6, direction: "down", number: 3 }, // parte da (2,7)
+            { word: "TAMIGI", clue: "Fiume di Londra?", row: 4, col: 8, direction: "down", number: 6 }, // (5,9)
+        ];
+
+        // Ricalcolo le parole basandomi sulla griglia esatta
+        // Analizzo la griglia per trovare le posizioni corrette
+        
+        const wordsCorrect = [
+            // ORIZZONTALI
+            { word: "IATTICI", clue: "Dopo voi due chi è il terzo", row: 1, col: 5, direction: "across", number: 3 },
+            { word: "EVEREST", clue: "Montagna più alta", row: 4, col: 2, direction: "across", number: 5 },
+            { word: "LUNA", clue: "Satellite della terra?", row: 6, col: 0, direction: "across", number: 7 },
+            { word: "ROMA", clue: "Capitale Italia", row: 6, col: 6, direction: "across", number: 8 },
+            { word: "GHERA", clue: "Chi lo ha più lungo?", row: 8, col: 8, direction: "across", number: 10 },
+            { word: "PRAIA", clue: "Dove hai toccato quota 100 punti?", row: 10, col: 0, direction: "across", number: 11 },
+            
+            // VERTICALI
+            { word: "MARTE", clue: "Pianeta rosso?", row: 0, col: 6, direction: "down", number: 1 },
+            { word: "TAVERNETTA", clue: "Dove lo fai con la Chiara", row: 1, col: 2, direction: "down", number: 2 },
+            { word: "GIALLO", clue: "Colore del sole", row: 3, col: 0, direction: "down", number: 4 },
+            { word: "TAMIGI", clue: "Fiume di Londra?", row: 4, col: 8, direction: "down", number: 6 },
+            { word: "SETTE", clue: "Nani di biancaneve?", row: 7, col: 10, direction: "down", number: 9 },
+        ];
+
+        let solvedWords = new Set();
+
+        function renderGrid() {
+            const gridEl = document.getElementById('crosswordGrid');
+            gridEl.style.gridTemplateColumns = `repeat(${COLS}, 1fr)`;
+            gridEl.innerHTML = '';
+
+            for (let r = 0; r < ROWS; r++) {
+                for (let c = 0; c < COLS; c++) {
+                    const cell = document.createElement('div');
+                    cell.classList.add('cell');
+
+                    if (gridPattern[r][c] === 1) {
+                        cell.classList.add('white');
+                        
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.maxLength = 1;
+                        input.id = `cell-${r}-${c}`;
+                        input.dataset.row = r;
+                        input.dataset.col = c;
+                        input.addEventListener('input', handleInput);
+                        input.addEventListener('keydown', handleKeydown);
+                        cell.appendChild(input);
+
+                        const numKey = `${r}-${c}`;
+                        if (cellNumbers[numKey]) {
+                            const numSpan = document.createElement('span');
+                            numSpan.classList.add('cell-number');
+                            numSpan.textContent = cellNumbers[numKey];
+                            cell.appendChild(numSpan);
+                        }
+                    } else {
+                        cell.classList.add('black');
+                    }
+
+                    gridEl.appendChild(cell);
+                }
+            }
+        }
+
+        function renderClues() {
+            const acrossEl = document.getElementById('acrossClues');
+            const downEl = document.getElementById('downClues');
+            acrossEl.innerHTML = '';
+            downEl.innerHTML = '';
+
+            const across = wordsCorrect.filter(w => w.direction === 'across').sort((a, b) => a.number - b.number);
+            const down = wordsCorrect.filter(w => w.direction === 'down').sort((a, b) => a.number - b.number);
+
+            across.forEach((w) => {
+                const idx = wordsCorrect.indexOf(w);
+                acrossEl.appendChild(createClue(w, idx));
+            });
+
+            down.forEach((w) => {
+                const idx = wordsCorrect.indexOf(w);
+                downEl.appendChild(createClue(w, idx));
+            });
+        }
+
+        function createClue(w, idx) {
+            const div = document.createElement('div');
+            div.classList.add('clue-item');
+            div.id = `clue-${idx}`;
+            div.innerHTML = `<span class="clue-number">${w.number}.</span><span>${w.clue}</span>`;
+            div.onclick = () => {
+                const inp = document.getElementById(`cell-${w.row}-${w.col}`);
+                if (inp) inp.focus();
+            };
+            return div;
+        }
+
+        function handleInput(e) {
+            e.target.value = e.target.value.toUpperCase();
+            if (e.target.value) {
+                setTimeout(() => {
+                    checkAllWords();
+                    moveNext(e.target);
+                }, 30);
+            }
+        }
+
+        function handleKeydown(e) {
+            const r = parseInt(e.target.dataset.row);
+            const c = parseInt(e.target.dataset.col);
+
+            if (e.key === 'Backspace' && !e.target.value) {
+                e.preventDefault();
+                movePrev(r, c);
+            } else if (e.key === 'Backspace') {
+                setTimeout(() => checkAllWords(), 30);
+            } else if (e.key === 'ArrowRight') { e.preventDefault(); moveDir(r, c, 0, 1); }
+            else if (e.key === 'ArrowLeft') { e.preventDefault(); moveDir(r, c, 0, -1); }
+            else if (e.key === 'ArrowDown') { e.preventDefault(); moveDir(r, c, 1, 0); }
+            else if (e.key === 'ArrowUp') { e.preventDefault(); moveDir(r, c, -1, 0); }
+        }
+
+        function moveDir(r, c, dr, dc) {
+            let nr = r + dr, nc = c + dc;
+            while (nr >= 0 && nr < ROWS && nc >= 0 && nc < COLS) {
+                const inp = document.getElementById(`cell-${nr}-${nc}`);
+                if (inp) { inp.focus(); return; }
+                nr += dr; nc += dc;
+            }
+        }
+
+        function moveNext(input) {
+            const r = parseInt(input.dataset.row);
+            const c = parseInt(input.dataset.col);
+            
+            for (let nc = c + 1; nc < COLS; nc++) {
+                if (gridPattern[r][nc] === 0) break;
+                const inp = document.getElementById(`cell-${r}-${nc}`);
+                if (inp) { inp.focus(); return; }
+            }
+            
+            for (let nr = r; nr < ROWS; nr++) {
+                for (let nc = (nr === r ? c + 1 : 0); nc < COLS; nc++) {
+                    const inp = document.getElementById(`cell-${nr}-${nc}`);
+                    if (inp && !inp.value) { inp.focus(); return; }
+                }
+            }
+        }
+
+        function movePrev(r, c) {
+            for (let nc = c - 1; nc >= 0; nc--) {
+                if (gridPattern[r][nc] === 0) break;
+                const inp = document.getElementById(`cell-${r}-${nc}`);
+                if (inp) { inp.focus(); return; }
+            }
+            for (let nr = r - 1; nr >= 0; nr--) {
+                for (let nc = COLS - 1; nc >= 0; nc--) {
+                    const inp = document.getElementById(`cell-${nr}-${nc}`);
+                    if (inp) { inp.focus(); return; }
+                }
+            }
+        }
+
+        function checkAllWords() {
+            const cellStatus = new Map();
+
+            wordsCorrect.forEach((w, idx) => {
+                let complete = true, correct = true;
+                const cells = [];
+
+                for (let i = 0; i < w.word.length; i++) {
+                    const r = w.direction === 'across' ? w.row : w.row + i;
+                    const c = w.direction === 'across' ? w.col + i : w.col;
+                    const inp = document.getElementById(`cell-${r}-${c}`);
+                    if (!inp) continue;
+                    
+                    cells.push({ r, c, inp });
+                    if (!inp.value) complete = false;
+                    else if (inp.value !== w.word[i]) correct = false;
+                }
+
+                const clue = document.getElementById(`clue-${idx}`);
+
+                if (complete) {
+                    cells.forEach(({ r, c }) => {
+                        const key = `${r}-${c}`;
+                        if (!cellStatus.has(key)) cellStatus.set(key, { correct: true, wrong: false });
+                        const st = cellStatus.get(key);
+                        if (!correct) { st.wrong = true; st.correct = false; }
+                    });
+
+                    if (correct && !solvedWords.has(idx)) {
+                        solvedWords.add(idx);
+                        clue.classList.add('solved');
+                        cells.forEach(({ r, c }) => {
+                            const cell = document.getElementById(`cell-${r}-${c}`).parentElement;
+                            cell.classList.add('correct-anim');
+                            setTimeout(() => cell.classList.remove('correct-anim'), 400);
+                        });
+                    }
+                } else {
+                    if (solvedWords.has(idx)) {
+                        solvedWords.delete(idx);
+                        clue.classList.remove('solved');
+                    }
+                }
+            });
+
+            document.querySelectorAll('.cell.white').forEach(cell => {
+                const inp = cell.querySelector('input');
+                if (!inp) return;
+                const key = `${inp.dataset.row}-${inp.dataset.col}`;
+                cell.classList.remove('correct', 'wrong');
+                if (cellStatus.has(key)) {
+                    const st = cellStatus.get(key);
+                    if (st.wrong) {
+                        cell.classList.add('wrong');
+                        cell.classList.add('wrong-anim');
+                        setTimeout(() => cell.classList.remove('wrong-anim'), 500);
+                    }
+                    else if (st.correct) cell.classList.add('correct');
+                }
+            });
+
+            updateProgress();
+            if (solvedWords.size === wordsCorrect.length) setTimeout(showVictory, 500);
+        }
+
+        function updateProgress() {
+            document.getElementById('progressFill').style.width = `${(solvedWords.size / wordsCorrect.length) * 100}%`;
+            document.getElementById('solvedCount').textContent = solvedWords.size;
+        }
+
+        function showVictory() {
+            document.getElementById('victoryOverlay').classList.add('show');
+            for (let i = 0; i < 100; i++) {
+                setTimeout(() => {
+                    const c = document.createElement('div');
+                    c.classList.add('confetti');
+                    c.style.left = Math.random() * 100 + 'vw';
+                    c.style.background = ['#f9a825','#ff6f00','#00e676','#e94560','#fff'][Math.floor(Math.random()*5)];
+                    c.style.animationDuration = (2 + Math.random() * 2) + 's';
+                    document.body.appendChild(c);
+                    setTimeout(() => c.remove(), 4000);
+                }, i * 20);
+            }
+        }
+
+        function resetPuzzle() {
+            document.getElementById('victoryOverlay').classList.remove('show');
+            solvedWords.clear();
+            document.querySelectorAll('.cell input').forEach(i => i.value = '');
+            document.querySelectorAll('.cell.white').forEach(c => c.classList.remove('correct', 'wrong'));
+            document.querySelectorAll('.clue-item').forEach(c => c.classList.remove('solved'));
+            updateProgress();
+            document.querySelector('.cell input')?.focus();
+        }
+
+        // Init
+        renderGrid();
+        renderClues();
+    </script>
+</body>
+</html>
